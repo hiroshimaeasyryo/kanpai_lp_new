@@ -175,7 +175,8 @@ export default function Home({ lpSlug }: HomeProps) {
   const headerCtaLabel = isKsLp ? ksLabel("header") : homeCopy.nav.headerCta;
   /**
    * 同時に見える CTA を最大2つにし、同じ文言の CTA を並べないため、
-   * 同じ文言のブロック内 CTA が見えているとき・ブロック内 CTA が2つ以上見えているときは上部固定 CTA を隠す
+   * 同じ文言のブロック内 CTA が見えているとき・ブロック内 CTA が2つ以上見えているときは上部固定 CTA を隠す（PC のみ）。
+   * スマホは最初の画面で必ず LINE ボタンを見せるため、この制御を適用せず FV 表示中は常に出す
    */
   const hideHeaderCta =
     isKsLp && (visibleInlineCtaLabels.includes(headerCtaLabel) || visibleInlineCtaLabels.length >= 2);
@@ -456,7 +457,7 @@ export default function Home({ lpSlug }: HomeProps) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
           <a href="#" className="flex items-center text-lp-text-heading no-underline min-w-0" data-cm-id="brand-logo">
             {logoUrl ? (
-              <img src={logoUrl} alt="ロゴ" className="h-5 min-[400px]:h-6 w-auto object-contain" onError={handleLogoError} />
+              <img src={logoUrl} alt="ロゴ" className={`h-5 min-[400px]:h-6 ${isKsLp ? "max-[359px]:h-4" : ""} w-auto object-contain`} onError={handleLogoError} />
             ) : (
               <DefaultLogoIcon size="md" />
             )}
@@ -469,7 +470,7 @@ export default function Home({ lpSlug }: HomeProps) {
               onClick={trackMetaPixelLead}
               data-cm-id="nav-header-cta"
               style={cms("nav-header-cta")}
-              className={`${isKsLp && !heroInView ? "max-md:opacity-0 max-md:pointer-events-none" : ""} ${hideHeaderCta ? "opacity-0 pointer-events-none" : ""} transition-all duration-300 inline-flex items-center gap-1 sm:gap-1.5 px-3.5 sm:px-5 h-10 bg-lp-primary text-white text-xs sm:text-sm font-medium rounded-full hover:bg-lp-primary-hover whitespace-nowrap`}
+              className={`${isKsLp && !heroInView ? "max-md:opacity-0 max-md:pointer-events-none" : ""} ${hideHeaderCta ? "md:opacity-0 md:pointer-events-none" : ""} ${isKsLp ? "max-[374px]:px-2.5 max-[359px]:text-[11px]" : ""} transition-all duration-300 inline-flex items-center gap-1 sm:gap-1.5 px-3.5 sm:px-5 h-10 bg-lp-primary text-white text-xs sm:text-sm font-medium rounded-full hover:bg-lp-primary-hover whitespace-nowrap`}
             >
               {headerCtaLabel}
               {isKsLp && renderCtaIcon("w-4 h-4 sm:w-5 sm:h-5 object-contain", "")}
