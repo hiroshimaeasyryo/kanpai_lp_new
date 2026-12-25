@@ -169,7 +169,7 @@ export const HOME_COPY_ELEMENTS: ElementDefinition[] = [
 
   def("safety-subheading", "安全開催 サブ見出し"),
 
-  ...indexedFields("safety-item", "安全", 3, [
+  ...indexedFields("safety-item", "安全", 4, [
 
     { suffix: "title", label: "タイトル" },
 
