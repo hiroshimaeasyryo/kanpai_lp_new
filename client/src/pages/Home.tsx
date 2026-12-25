@@ -59,6 +59,11 @@ const NAV_HEIGHT_PX = 56;
 const KS_CTA_LEAD = "人事と話すコツがわかる、15分の事前説明。";
 const KS_CTA_SUB = "オンライン・準備不要・スマホOK";
 const KS_CTA_NOTE = "説明を聞いてから参加を決めてもOK！";
+/** KANPAI就活 LP の FV（写真の直下）に出す訴求。写真に文字を重ねないため、必ず写真の外に置く */
+const KS_OFFER_LEAD = "人事と乾杯して選考直結";
+const KS_OFFER_BENEFIT = "6社すべてに、参加者限定の特別ルートあり";
+const KS_OFFER_NOTE = "※内容は企業ごとに異なります";
+const KS_OFFER_EASE = "参加にES・業界研究は不要";
 /** スマホで「事前説明」が語の途中で折り返されないよう、読点の後で改行させる */
 const ksCtaLeadLines = KS_CTA_LEAD.split(/(?<=、)/).map((part) => (
   <span key={part} className="inline-block">
@@ -170,7 +175,8 @@ export default function Home({ lpSlug }: HomeProps) {
   const headerCtaLabel = isKsLp ? ksLabel("header") : homeCopy.nav.headerCta;
   /**
    * 同時に見える CTA を最大2つにし、同じ文言の CTA を並べないため、
-   * 同じ文言のブロック内 CTA が見えているとき・ブロック内 CTA が2つ以上見えているときは上部固定 CTA を隠す
+   * 同じ文言のブロック内 CTA が見えているとき・ブロック内 CTA が2つ以上見えているときは上部固定 CTA を隠す（PC のみ）。
+   * スマホは最初の画面で必ず LINE ボタンを見せるため、この制御を適用せず FV 表示中は常に出す
    */
   const hideHeaderCta =
     isKsLp && (visibleInlineCtaLabels.includes(headerCtaLabel) || visibleInlineCtaLabels.length >= 2);
@@ -399,6 +405,16 @@ export default function Home({ lpSlug }: HomeProps) {
     </div>
   );
 
+  /** 写真直下の訴求。スマホの文字サイズは画面幅に比例させ、どの機種でも1行目・2行目が途中で折り返さないようにする */
+  const renderHeroOffer = () => (
+    <div className="text-lp-text-heading opacity-0 animate-fadeUp" style={{ animationDelay: '0.3s', animationFillMode: 'forwards' }}>
+      <p className="text-[7.6vw] md:text-4xl font-bold leading-tight" style={MINCHO_STYLE}>{KS_OFFER_LEAD}</p>
+      <p className="mt-1.5 md:mt-3 text-[max(4.2vw,14px)] md:text-xl font-bold leading-snug" style={MINCHO_STYLE}>{KS_OFFER_BENEFIT}</p>
+      <p className="mt-0.5 md:mt-1 text-xs md:text-sm text-lp-text-body">{KS_OFFER_NOTE}</p>
+      <p className="mt-2 md:mt-3 text-sm md:text-base font-bold" style={MINCHO_STYLE}>{KS_OFFER_EASE}</p>
+    </div>
+  );
+
   /** FV の CTA ボタン。onPhoto=写真上（PC）、onWhite=写真の下の白地（スマホ） */
   const renderHeroCtaGroup = (tone: "onPhoto" | "onWhite") => {
     const onPhoto = tone === "onPhoto";
@@ -441,7 +457,7 @@ export default function Home({ lpSlug }: HomeProps) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
           <a href="#" className="flex items-center text-lp-text-heading no-underline min-w-0" data-cm-id="brand-logo">
             {logoUrl ? (
-              <img src={logoUrl} alt="ロゴ" className="h-5 min-[400px]:h-6 w-auto object-contain" onError={handleLogoError} />
+              <img src={logoUrl} alt="ロゴ" className={`h-5 min-[400px]:h-6 ${isKsLp ? "max-[359px]:h-4" : ""} w-auto object-contain`} onError={handleLogoError} />
             ) : (
               <DefaultLogoIcon size="md" />
             )}
@@ -454,7 +470,7 @@ export default function Home({ lpSlug }: HomeProps) {
               onClick={trackMetaPixelLead}
               data-cm-id="nav-header-cta"
               style={cms("nav-header-cta")}
-              className={`${isKsLp && !heroInView ? "max-md:opacity-0 max-md:pointer-events-none" : ""} ${hideHeaderCta ? "opacity-0 pointer-events-none" : ""} transition-all duration-300 inline-flex items-center gap-1 sm:gap-1.5 px-3.5 sm:px-5 h-10 bg-lp-primary text-white text-xs sm:text-sm font-medium rounded-full hover:bg-lp-primary-hover whitespace-nowrap`}
+              className={`${isKsLp && !heroInView ? "max-md:opacity-0 max-md:pointer-events-none" : ""} ${hideHeaderCta ? "md:opacity-0 md:pointer-events-none" : ""} ${isKsLp ? "max-[374px]:px-2.5 max-[359px]:text-[11px]" : ""} transition-all duration-300 inline-flex items-center gap-1 sm:gap-1.5 px-3.5 sm:px-5 h-10 bg-lp-primary text-white text-xs sm:text-sm font-medium rounded-full hover:bg-lp-primary-hover whitespace-nowrap`}
             >
               {headerCtaLabel}
               {isKsLp && renderCtaIcon("w-4 h-4 sm:w-5 sm:h-5 object-contain", "")}
@@ -604,6 +620,7 @@ export default function Home({ lpSlug }: HomeProps) {
         </div>
         {isKsLp && (
           <div className="md:hidden relative z-10 bg-white px-4 pt-2 pb-10 text-center">
+            <div className="mb-5">{renderHeroOffer()}</div>
             {/* 本文は写真上だと顔かポスターに重なるため、スマホは写真の下の白地に置く */}
             <HomeCm
               id="hero-subcopy"
@@ -625,6 +642,9 @@ export default function Home({ lpSlug }: HomeProps) {
           <div className="w-0.5 h-9 bg-lp-primary mx-auto opacity-50 animate-float"></div>
         </div>
       </section>
+
+      {/* PC は写真が画面全体に敷かれ本文も写真上にあるため、訴求は写真を抜けた直後の白地に置く */}
+      {isKsLp && <div className="hidden md:block bg-white px-6 pt-14 text-center">{renderHeroOffer()}</div>}
 
       {/* NEXT EVENT 次回のイベント詳細（ヒーロー直下・直近3イベントの手動カルーセル） */}
       <section id="next-event" className="py-16 px-4 md:px-6 bg-white relative overflow-hidden">
@@ -1163,6 +1183,15 @@ export default function Home({ lpSlug }: HomeProps) {
                     {i === 2 && (
                       <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                      </svg>
+                    )}
+                    {i === 3 && (
+                      <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M8 22h8"/>
+                        <path d="M7 10h3m7 0h-1.343"/>
+                        <path d="M12 15v7"/>
+                        <path d="M7.307 7.307A12.33 12.33 0 0 0 7 10a5 5 0 0 0 7.391 4.391M8.638 2.981C8.75 2.668 8.872 2.34 9 2h6c1.5 4 2 6 2 8 0 .407-.05.809-.145 1.198"/>
+                        <line x1="2" y1="2" x2="22" y2="22"/>
                       </svg>
                     )}
                   </div>
