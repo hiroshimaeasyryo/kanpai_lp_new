@@ -59,6 +59,11 @@ const NAV_HEIGHT_PX = 56;
 const KS_CTA_LEAD = "人事と話すコツがわかる、15分の事前説明。";
 const KS_CTA_SUB = "オンライン・準備不要・スマホOK";
 const KS_CTA_NOTE = "説明を聞いてから参加を決めてもOK！";
+/** KANPAI就活 LP の FV（写真の直下）に出す訴求。写真に文字を重ねないため、必ず写真の外に置く */
+const KS_OFFER_LEAD = "人事と乾杯して選考直結";
+const KS_OFFER_BENEFIT = "6社すべてに、参加者限定の特別ルートあり";
+const KS_OFFER_NOTE = "※内容は企業ごとに異なります";
+const KS_OFFER_EASE = "参加にES・業界研究は不要";
 /** スマホで「事前説明」が語の途中で折り返されないよう、読点の後で改行させる */
 const ksCtaLeadLines = KS_CTA_LEAD.split(/(?<=、)/).map((part) => (
   <span key={part} className="inline-block">
@@ -399,6 +404,16 @@ export default function Home({ lpSlug }: HomeProps) {
     </div>
   );
 
+  /** 写真直下の訴求。スマホの文字サイズは画面幅に比例させ、どの機種でも1行目・2行目が途中で折り返さないようにする */
+  const renderHeroOffer = () => (
+    <div className="text-lp-text-heading opacity-0 animate-fadeUp" style={{ animationDelay: '0.3s', animationFillMode: 'forwards' }}>
+      <p className="text-[7.6vw] md:text-4xl font-bold leading-tight" style={MINCHO_STYLE}>{KS_OFFER_LEAD}</p>
+      <p className="mt-1.5 md:mt-3 text-[max(4.2vw,14px)] md:text-xl font-bold leading-snug" style={MINCHO_STYLE}>{KS_OFFER_BENEFIT}</p>
+      <p className="mt-0.5 md:mt-1 text-xs md:text-sm text-lp-text-body">{KS_OFFER_NOTE}</p>
+      <p className="mt-2 md:mt-3 text-sm md:text-base font-bold" style={MINCHO_STYLE}>{KS_OFFER_EASE}</p>
+    </div>
+  );
+
   /** FV の CTA ボタン。onPhoto=写真上（PC）、onWhite=写真の下の白地（スマホ） */
   const renderHeroCtaGroup = (tone: "onPhoto" | "onWhite") => {
     const onPhoto = tone === "onPhoto";
@@ -604,6 +619,7 @@ export default function Home({ lpSlug }: HomeProps) {
         </div>
         {isKsLp && (
           <div className="md:hidden relative z-10 bg-white px-4 pt-2 pb-10 text-center">
+            <div className="mb-5">{renderHeroOffer()}</div>
             {/* 本文は写真上だと顔かポスターに重なるため、スマホは写真の下の白地に置く */}
             <HomeCm
               id="hero-subcopy"
@@ -625,6 +641,9 @@ export default function Home({ lpSlug }: HomeProps) {
           <div className="w-0.5 h-9 bg-lp-primary mx-auto opacity-50 animate-float"></div>
         </div>
       </section>
+
+      {/* PC は写真が画面全体に敷かれ本文も写真上にあるため、訴求は写真を抜けた直後の白地に置く */}
+      {isKsLp && <div className="hidden md:block bg-white px-6 pt-14 text-center">{renderHeroOffer()}</div>}
 
       {/* NEXT EVENT 次回のイベント詳細（ヒーロー直下・直近3イベントの手動カルーセル） */}
       <section id="next-event" className="py-16 px-4 md:px-6 bg-white relative overflow-hidden">
